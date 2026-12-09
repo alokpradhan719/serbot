@@ -175,3 +175,66 @@ input:focus { border-color: var(--accent2); }
   .layout { padding: 10px; }
   .conn input { width: 110px; }
 }
+
+/* =====================================================================
+   ADDED: 3D map view + JSON telemetry panel
+   ===================================================================== */
+.seg button { font-size: 13px; }
+.view3d { position: absolute; inset: 0; z-index: 2; display: none;
+  background: radial-gradient(120% 90% at 50% 0%, #142233 0%, #0b1119 55%, #080c12 100%); }
+.canvasWrap.is3d .view3d { display: block; }
+.canvasWrap.is3d > .legend { display: none; }
+.canvasWrap .hint { z-index: 4; }
+.view3d canvas { cursor: grab; }
+.view3d canvas:active { cursor: grabbing; }
+.canvasWrap.picking .view3d canvas { cursor: crosshair; }
+
+.v3top { position: absolute; top: 10px; left: 10px; right: 10px; z-index: 3; display: flex; flex-wrap: wrap; gap: 8px;
+  justify-content: space-between; align-items: flex-start; pointer-events: none; }
+.v3top > * { pointer-events: auto; }
+.v3bar { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
+.v3group { display: flex; gap: 2px; padding: 3px; border-radius: 10px;
+  background: rgba(14,21,31,.78); border: 1px solid rgba(58,160,255,.18);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: 0 6px 18px rgba(0,0,0,.35); }
+.v3btn { border: 0; background: transparent; color: var(--muted); font-size: 12px; padding: 5px 10px; border-radius: 7px; cursor: pointer; transition: background .15s, color .15s; }
+.v3btn:hover { color: var(--text); background: rgba(255,255,255,.05); }
+.v3btn.on { color: #06131c; background: var(--accent); font-weight: 600; }
+
+.v3badge { display: flex; align-items: center; gap: 7px;
+  font-size: 12px; color: var(--muted); padding: 6px 10px; border-radius: 999px; max-width: 100%;
+  background: rgba(14,21,31,.78); border: 1px solid rgba(255,181,71,.25); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.v3badge b { color: var(--warn); font-weight: 600; }
+.v3badge i { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); box-shadow: 0 0 8px var(--warn); flex: none; }
+
+.v3hover { position: absolute; right: 10px; bottom: 10px; z-index: 3; font-size: 12px; padding: 6px 10px; border-radius: 8px;
+  background: rgba(14,21,31,.85); border: 1px solid var(--line); color: var(--text); display: none; font-variant-numeric: tabular-nums; pointer-events: none; }
+.v3hover.show { display: block; }
+.v3hover small { color: var(--muted); }
+
+.v3legend { position: absolute; bottom: 8px; left: 8px; z-index: 3; display: flex; gap: 6px 12px; flex-wrap: wrap; max-width: calc(100% - 200px);
+  background: rgba(11,16,23,.8); padding: 6px 10px; border-radius: 8px; font-size: 12px; color: var(--muted); pointer-events: none; }
+.v3legend span { display: inline-flex; align-items: center; gap: 5px; }
+.v3legend small { color: #64748b; }
+@media (max-width: 700px) { .v3legend { max-width: calc(100% - 16px); font-size: 11px; gap: 4px 10px; } .v3badge { font-size: 11px; } }
+@media (hover: none) { .v3hover { display: none !important; } }
+/* single-column layout: let the page grow instead of squeezing the map card (affects 2D and 3D) */
+@media (max-width: 980px) { .layout { flex: none; } }
+.lg.drv { background: #2a5b78; } .lg.weak { background: rgba(233,238,245,.35); }
+.lg.ef { background: #35d0ba; border-radius: 50%; } .lg.er { background: #b892ff; border-radius: 50%; }
+
+.v3msg { position: absolute; inset: 0; display: none; place-items: center; text-align: center; padding: 30px; color: var(--muted); font-size: 14px; z-index: 3; }
+.v3msg.show { display: grid; }
+
+/* telemetry card */
+.teleMeta { display: flex; gap: 6px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+.teleMeta .chip { padding: 3px 8px; border-radius: 999px; background: var(--panel2); border: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.teleMeta .chip.ok { color: var(--ok); border-color: rgba(74,222,128,.35); }
+.teleMeta .chip.bad { color: var(--err); border-color: rgba(255,93,108,.35); }
+.teleMeta .chip.warn { color: var(--warn); border-color: rgba(255,181,71,.35); }
+.teleGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; margin-bottom: 8px; }
+.teleGrid div span { display: block; font-size: 11px; color: var(--muted); }
+.teleGrid div b { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.teleGrid div b.na { color: #64748b; font-weight: 500; }
+.teleJson { margin: 0; max-height: 240px; overflow: auto; background: #0b1017; border: 1px solid var(--line); border-radius: 8px;
+  padding: 8px 10px; font: 11.5px/1.45 ui-monospace, "Cascadia Mono", Consolas, monospace; color: #c9d5e3; white-space: pre; }
+.teleJson .k { color: #7fb8ff; } .teleJson .s { color: #9be7c4; } .teleJson .n { color: #ffd28a; } .teleJson .b { color: #ff9fb0; }

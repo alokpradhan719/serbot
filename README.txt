@@ -1,44 +1,93 @@
-# SafePath — Autonomous Dynamic Robot
+SAFEPATH - AUTONOMOUS PORTER ROBOT
+===================================
 
-**An ESP32-Based Autonomous Mobile Robot with Dynamic Obstacle Avoidance, Occupancy-Grid Mapping, A* Path Planning, and Web-Based Monitoring**
+FOLDERS
+  firmware/safepath_auto/safepath_auto.ino  -> upload to the ESP32 (needs ESP32Servo library)
+  dashboard/index.html                      -> open on the laptop (double-click). Works offline.
 
-## Project Overview
+The robot only executes simple commands and brakes by itself.
+The laptop does all thinking: mapping, path planning, obstacle detours, shuttle.
+Wiring is exactly the same as before. Nothing new to buy.
 
-SafePath is an autonomous dynamic robot project designed to navigate indoor environments, detect obstacles, update its environment map, and plan paths toward a destination. The system combines ultrasonic sensors, servo-based scanning, motor control, Wi-Fi communication, occupancy-grid mapping, and A* path planning.
+QUICK START
+ 1. Upload safepath_auto.ino (USB), then unplug USB and switch the battery on.
+ 2. Laptop: join Wi-Fi "SafePath_Robot" (password SafePath123).
+ 3. Open dashboard/index.html in Chrome or Edge, click Connect.
+    If the browser asks to allow access to local network devices, click Allow.
+    If Connect still fails: open a terminal in the dashboard folder, run
+        python -m http.server 8000
+    and open http://localhost:8000
+ 4. Calibrate (Calibration & settings): "Test: drive 2 s" -> measure cm -> Apply.
+    "Test: turn 90°" -> enter how many degrees it really turned -> Apply.
+ 5. Mark a HOME spot on the floor with tape. Put the robot there facing "ahead".
+ 6. Click "Initiate mapping". The robot explores, then comes back home.
+ 7. Start = home, End = picked automatically (or click Set start / Set end on the map).
+ 8. Set trips, click "Start shuttle". STOP button halts everything at any time.
 
-The ESP32 handles low-level hardware operations, including sensor acquisition, servo control, motor control, Wi-Fi communication, and local safety logic. A web-based dashboard supports environment mapping, path planning, mission management, calibration, and real-time robot monitoring.
+TIPS
+ - Use a small, tidy area first (about 3 m x 3 m) with straight walls or cardboard walls.
+ - Without wheel sensors, position is estimated from time and corrected with the walls.
+   If the robot gets confused: STOP, put it on the home mark facing ahead,
+   click "Robot is at home" (Map file section), then continue.
+ - Save the map (Map file > Save map) so you do not need to map again next time.
+ - Recalibrate when the battery is getting low (the robot gets slower).
+ - The phone page at http://192.168.4.1 still works for manual driving.
 
-The objective of SafePath is to develop and demonstrate an autonomous mobile robotic system capable of responding to environmental changes and navigating around detected obstacles.
 
-## Project Name
+=====================================================================
+ WHAT'S NEW (v1.1) - 3D MAP + JSON TELEMETRY
+=====================================================================
+Nothing that already worked was replaced. Driving, scanning, safety
+braking, mapping, path planning and the shuttle all run exactly as
+before. Only these things were ADDED:
 
-**SafePath — Autonomous Dynamic Robot**
+1) 3D MAP  (dashboard, opens by default - "3D | 2D" switch above the map)
+   - Same map as the 2D view, drawn in 3D: free floor, cells the robot
+     drove on, obstacle blocks, unconfirmed obstacles (see-through),
+     temporary obstacles (orange), planned path, trail, S / E / home.
+   - A 3D model of the robot that turns its sensor head with the real
+     servo angle, with live sensor beams from both HC-SR04s
+     (front at 10.4 cm, rear at 6.8 cm). Beams turn amber / red when
+     something is close.
+   - Echo points: every measured echo from every scan as a dot
+     (green = front sensor, violet = rear sensor).
+   - Mouse: left-drag = rotate, right-drag = pan, wheel = zoom.
+     Buttons: Fit, Top, 3D, Follow, and layer toggles.
+   - Hover a cell to see what it is and how sure the map is.
+   - "Set start" / "Set end" also work by clicking a cell in 3D.
+   - Works with no internet (Three.js is inside js/vendor/).
+   Please note:
+   - Block HEIGHT shows how CERTAIN the map is, not how tall the object
+     is. Ultrasonic sensors cannot measure height.
+   - The robot position is still an ESTIMATE from timed moves (no wheel
+     encoders). The 3D view shows it, it does not make it more exact.
+   - The 3D robot is a visual approximation, not a CAD model.
+   - If a computer has no WebGL, the page falls back to the 2D map.
 
-## Key Features
+2) JSON TELEMETRY  (firmware + dashboard)
+   - New firmware address:  http://192.168.4.1/api/telemetry
+     One JSON packet with front/rear distance (+ valid flag + mounting
+     height), servo angle, motor state and speed, current command,
+     last scan points, phone-scan values, safety settings, Wi-Fi info,
+     uptime and a packet counter (seq). Units: cm, deg, ms.
+     -1 = no echo. Battery is reported as "available": false because
+     battery voltage is not wired to the ESP32.
+   - It only REPORTS values. It never moves the robot.
+   - Dashboard card "Robot JSON telemetry" shows it live
+     (only polls while the card is open), with Copy / Download.
+   - If the card says "Upload the updated firmware", the ESP32 still has
+     the old sketch - upload safepath_auto.ino again.
 
-- Dynamic obstacle detection using ultrasonic sensors.
-- Servo-based scanning using the front ultrasonic sensor.
-- Motor control through an L298N motor driver.
-- Occupancy-grid environment mapping.
-- A* algorithm for path planning.
-- Obstacle-aware route planning and replanning.
-- Wi-Fi-based communication between the ESP32 and dashboard.
-- Web-based robot monitoring, mapping, and mission controls.
-- Local safety logic and stop commands.
+FILES ADDED / CHANGED
+   firmware/safepath_auto/safepath_auto.ino  + telemetry section, + 1 route line
+   dashboard/js/map3d.js                     NEW  (3D map)
+   dashboard/js/telemetry.js                 NEW  (JSON panel)
+   dashboard/js/vendor/three.min.js          NEW  (Three.js r147, MIT licence)
+   dashboard/js/vendor/OrbitControls.js      NEW  (camera controls)
+   dashboard/js/app.js                       + read-only getters for the 3D view,
+                                               + scan hook, + 3D click-to-pick
+   dashboard/js/robot.js                     + telemetry() request
+   dashboard/index.html / style.css          + 3D view, switch, telemetry card
 
-*Note: Actual autonomous navigation and dynamic obstacle avoidance must be validated through physical hardware testing.*
-
-## Technologies Used
-
-- ESP32 and Arduino framework
-- C/C++
-- HTML, CSS, and JavaScript
-- Ultrasonic sensors and servo motor
-- L298N motor driver and DC motors
-- Wi-Fi and HTTP API
-- Occupancy-grid mapping
-- A* path-planning algorithm
-
-## Repository
-
-GitHub: https://github.com/alokpradhan719/serbot
+Test the JSON in a browser while on the robot Wi-Fi:
+   http://192.168.4.1/api/telemetry

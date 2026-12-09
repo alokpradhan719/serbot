@@ -41,6 +41,7 @@
       return s;
     }
     stop() { return this.tryGet('/api/stop', 3).catch(() => null); }
+    telemetry() { return this.get('/api/telemetry', 2000); }   // ADDED: full JSON packet (read-only)
 
     async cmd(path, expectMs) {
       const id = ++this.id;

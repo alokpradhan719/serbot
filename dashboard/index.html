@@ -35,6 +35,10 @@
         <span id="phaseText" class="phaseText">Join the robot Wi-Fi, then click Connect.</span>
       </div>
       <div class="tools">
+        <div class="seg" id="viewSeg" role="tablist" aria-label="Map view">
+          <button data-view="3d" class="on">3D</button>
+          <button data-view="2d">2D</button>
+        </div>
         <button class="btn tool" data-tool="start">Set start</button>
         <button class="btn tool" data-tool="end">Set end</button>
         <button class="btn" id="autoEndBtn">Auto end</button>
@@ -49,6 +53,39 @@
         <span><i class="lg dyn"></i>Temporary</span>
         <span><i class="lg unk"></i>Unknown</span>
         <span><i class="lg path"></i>Plan</span>
+      </div>
+
+      <!-- ADDED: 3D map view (js/map3d.js). Same map data as the 2D view, drawn in 3D. -->
+      <div class="view3d" id="view3d">
+        <div class="v3top">
+        <div class="v3badge" id="v3Badge"><i></i><span>Robot position is an <b>estimate</b> (timed moves, no wheel encoders)</span></div>
+        <div class="v3bar">
+          <div class="v3group">
+            <button class="v3btn" id="v3Fit" title="Frame the whole map">Fit</button>
+            <button class="v3btn" id="v3Top" title="Look straight down">Top</button>
+            <button class="v3btn" id="v3Persp" title="Angled 3D view">3D</button>
+            <button class="v3btn on" id="v3Follow" title="Camera follows the robot">Follow</button>
+          </div>
+          <div class="v3group">
+            <button class="v3btn on" data-layer="beams" title="Live sensor beams">Beams</button>
+            <button class="v3btn on" data-layer="points" title="Measured echo points">Echoes</button>
+            <button class="v3btn on" data-layer="trail" title="Where the robot drove">Trail</button>
+            <button class="v3btn on" data-layer="grid" title="Cell grid">Grid</button>
+          </div>
+        </div>
+        </div>
+        <div class="v3hover" id="v3Hover"></div>
+        <div class="v3legend">
+          <span><i class="lg free"></i>Free</span>
+          <span><i class="lg drv"></i>Driven</span>
+          <span><i class="lg occ"></i>Obstacle <small>(taller = more certain)</small></span>
+          <span><i class="lg weak"></i>Unconfirmed</span>
+          <span><i class="lg dyn"></i>Temporary</span>
+          <span><i class="lg ef"></i>Front echo · 10.4 cm</span>
+          <span><i class="lg er"></i>Rear echo · 6.8 cm</span>
+          <span><i class="lg path"></i>Plan</span>
+        </div>
+        <div class="v3msg" id="v3Msg"></div>
       </div>
     </div>
   </section>
@@ -117,6 +154,18 @@
       </div>
     </div>
 
+    <!-- ADDED: live JSON telemetry from GET /api/telemetry (read-only, polled only while open) -->
+    <details class="card" id="teleCard">
+      <summary>Robot JSON telemetry</summary>
+      <div class="teleMeta" id="teleMeta"><span>Open while connected to see the robot's live JSON packet.</span></div>
+      <div class="teleGrid" id="teleGrid"></div>
+      <pre class="teleJson" id="teleJson">{ }</pre>
+      <div class="row">
+        <button class="btn" id="teleCopy">Copy JSON</button>
+        <button class="btn" id="teleSave">Download JSON</button>
+      </div>
+    </details>
+
     <details class="card" id="calCard">
       <summary>Calibration &amp; settings</summary>
       <p class="note">The BO motors have no wheel sensors, so distance is worked out from time.
@@ -157,5 +206,10 @@
 <script src="js/map.js"></script>
 <script src="js/robot.js"></script>
 <script src="js/app.js"></script>
+<!-- ADDED: 3D map + JSON telemetry. Three.js is bundled locally so it works on the robot Wi-Fi (no internet). -->
+<script src="js/vendor/three.min.js"></script>
+<script src="js/vendor/OrbitControls.js"></script>
+<script src="js/map3d.js"></script>
+<script src="js/telemetry.js"></script>
 </body>
 </html>

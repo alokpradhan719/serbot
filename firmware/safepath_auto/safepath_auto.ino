@@ -21,6 +21,7 @@
      /api/turn?dir=L|R&ms=500&spd=200&id=N
      /api/scan?a=15,50,90,130,165&id=N
      /api/stop
+     /api/telemetry      (ADDED - read-only, full JSON packet, see "ADDED: FULL JSON TELEMETRY")
 
    Library needed: "ESP32Servo" by Kevin Harrington
 
@@ -623,6 +624,106 @@ void updateApi() {
   if (el >= apiDuration) { if (apiDir == 'F') setServo(SERVO_CENTER); finishApi("done", apiDuration); }
 }
 
+// =====================================================================
+//  ADDED: FULL JSON TELEMETRY  (GET /api/telemetry)
+//  ---------------------------------------------------------------
+//  Read-only. It only REPORTS values the firmware already has - it does
+//  not start, stop or change anything, so the working drive / turn /
+//  scan / safety logic above is untouched.
+//  Units are always: distance = cm, angle = deg, time = ms.
+//  A distance of -1 means "no echo / not measured" (valid = false).
+//  Battery voltage is not wired to the ESP32, so it is reported as
+//  unavailable instead of inventing a value.
+// =====================================================================
+const float FRONT_SENSOR_HEIGHT_CM = 10.4;   // measured mounting heights
+const float REAR_SENSOR_HEIGHT_CM  = 6.8;
+unsigned long telemetrySeq = 0;              // +1 on every packet (lets the laptop spot repeats)
+
+String tjNum(float v)   { return String(v, 1); }
+String tjBool(bool b)   { return b ? "true" : "false"; }
+String tjDir(char d) {
+  switch (d) {
+    case 'F': return "forward";
+    case 'B': return "reverse";
+    case 'L': return "left";
+    case 'R': return "right";
+    default:  return "stopped";
+  }
+}
+String tjSensor(float d, float heightCm, const char* facing, const char* mount, bool blocked) {
+  return "{\"distance_cm\":" + tjNum(d) +
+         ",\"valid\":" + tjBool(d > 0) +
+         ",\"blocked\":" + tjBool(blocked) +
+         ",\"height_cm\":" + tjNum(heightCm) +
+         ",\"facing\":\"" + facing + "\"" +
+         ",\"mount\":\"" + mount + "\"}";
+}
+
+String telemetryJson() {
+  unsigned long now = millis();
+  String s;
+  s.reserve(1100);
+  s  = "{\"type\":\"telemetry\",\"v\":1";
+  s += ",\"name\":\"SafePath\",\"fw\":\"auto-1.0\"";
+  s += ",\"seq\":" + String(++telemetrySeq);
+  s += ",\"uptime_ms\":" + String(now);
+  s += ",\"units\":{\"distance\":\"cm\",\"angle\":\"deg\",\"time\":\"ms\"}";
+
+  // what the motors are doing right now
+  s += ",\"motion\":{\"dir\":\"" + String(currentDir) + "\"" +
+       ",\"state\":\"" + tjDir(currentDir) + "\"" +
+       ",\"speed_pwm\":" + String(motorSpeed) +
+       ",\"source\":\"" + String(apiState != API_IDLE ? "laptop" : (scanStep != 0 ? "phone_scan" : "manual_or_idle")) + "\"}";
+
+  // the laptop command currently running (or the last one)
+  s += ",\"command\":{\"id\":" + String(apiId) +
+       ",\"state\":\"" + stateName() + "\"" +
+       ",\"result\":\"" + apiResult + "\"" +
+       ",\"elapsed_ms\":" + String(apiElapsed) +
+       ",\"duration_ms\":" + String(apiDuration) +
+       ",\"ms_since_laptop\":" + String(now - lastApiContact) + "}";
+
+  s += ",\"servo\":{\"angle_deg\":" + String(servoAngle) +
+       ",\"center_deg\":" + String(SERVO_CENTER) +
+       ",\"left_deg\":" + String(SERVO_LEFT) +
+       ",\"right_deg\":" + String(SERVO_RIGHT) + "}";
+
+  s += ",\"sensors\":{\"front\":" + tjSensor(distFront, FRONT_SENSOR_HEIGHT_CM, "front", "servo", frontBlocked()) +
+       ",\"rear\":" + tjSensor(distBack, REAR_SENSOR_HEIGHT_CM, "rear", "fixed", backBlocked()) + "}";
+
+  // result of the last laptop scan (/api/scan)
+  s += ",\"last_scan\":{\"points\":[";
+  for (int i = 0; i < apiScanN; i++) {
+    if (i) s += ",";
+    s += "{\"angle_deg\":" + String(apiScanA[i]) +
+         ",\"distance_cm\":" + tjNum(apiScanD[i]) +
+         ",\"valid\":" + tjBool(apiScanD[i] > 0) + "}";
+  }
+  s += "],\"rear_cm\":" + tjNum(apiScanBack) + ",\"rear_valid\":" + tjBool(apiScanBack > 0) + "}";
+
+  // result of the last phone "Scan Around"
+  s += ",\"manual_scan\":{\"left_cm\":" + tjNum(scanLeft) +
+       ",\"center_cm\":" + tjNum(scanCenter) +
+       ",\"right_cm\":" + tjNum(scanRight) +
+       ",\"running\":" + tjBool(scanStep != 0) +
+       ",\"advice\":\"" + scanResult + "\"}";
+
+  s += ",\"safety\":{\"stop_distance_cm\":" + String(STOP_DISTANCE) +
+       ",\"drive_safe_cm\":" + String(apiSafeCm) +
+       ",\"command_timeout_ms\":" + String(COMMAND_TIMEOUT) +
+       ",\"laptop_timeout_ms\":" + String(LAPTOP_TIMEOUT) + "}";
+
+  s += ",\"wifi\":{\"mode\":\"AP\",\"ssid\":\"" + String(ssid) + "\"" +
+       ",\"ip\":\"" + WiFi.softAPIP().toString() + "\"" +
+       ",\"clients\":" + String(WiFi.softAPgetStationNum()) + "}";
+
+  s += ",\"battery\":{\"available\":false}";
+  s += "}";
+  return s;
+}
+
+void handleApiTelemetry() { sendJson(telemetryJson()); }
+
 // ---------- Setup / Loop ----------
 void setup() {
   Serial.begin(115200);
@@ -664,6 +765,7 @@ void setup() {
   server.on("/api/drive",  HTTP_GET, handleApiDrive);
   server.on("/api/turn",   HTTP_GET, handleApiTurn);
   server.on("/api/scan",   HTTP_GET, handleApiScan);
+  server.on("/api/telemetry", HTTP_GET, handleApiTelemetry);   // ADDED: full JSON telemetry
   server.onNotFound(handleNotFound);
   server.begin();
 

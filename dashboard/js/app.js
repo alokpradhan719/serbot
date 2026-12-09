@@ -222,8 +222,9 @@
       rays.push({ th, d });
     }
     if (integrate) map.integrate(p.x, p.y, thBase + 180, r.sback, { maxTrust: S.maxTrust, record: !delta });
-    rays.push({ th: thBase + 180, d: r.sback });
+    rays.push({ th: thBase + 180, d: r.sback, rear: true });   // rear flag: used by the 3D view
     lastRays = { x: p.x, y: p.y, rays };
+    if (typeof SP.onScan === 'function') { try { SP.onScan(lastRays); } catch (e) { /* 3D view must never break mapping */ } }   // ADDED
     map.markVisited(pose.x, pose.y);
     stats.scans++;
     if (delta) await correctHeading(delta);
@@ -857,6 +858,23 @@
       return { posCm: Math.round(Math.hypot(b.x - c.x, b.y - c.y)), headDeg: Math.round(th * 10) / 10 };
     },
     get robot() { return robot; }, get pose() { return pose; }, get plan() { return plannedPath; }, get cellCm() { return S.cellCm; }, get home() { return map.home; },
-    connect, S
+    connect, S,
+    // ---- ADDED: read-only views used by the 3D map (js/map3d.js) and telemetry panel ----
+    get map() { return map; }, get trail() { return trail; }, get lastRays() { return lastRays; },
+    get tele() { return tele; }, get target() { return targetCell; }, get connected() { return connected; },
+    get running() { return running; }, get phase() { return phase; },
+    get startCell() { return startCell; }, get endCell() { return endCell; },
+    pick: pickCell
   };
+
+  // ADDED: same rules as clicking the 2D map, used when clicking a cell in the 3D map
+  function pickCell(c) {
+    if (!tool) return false;
+    if (!map.inB(c.x, c.y) || map.state(c.x, c.y) !== FREE) { log('Pick a free (explored) cell – shown in blue', 'warn'); return false; }
+    if (tool === 'start') { startCell = c; log('START set to ' + cellMeters(c)); }
+    if (tool === 'end') { endCell = c; log('END set to ' + cellMeters(c)); }
+    if (same(startCell, endCell)) log('Start and end are the same cell – pick different spots', 'warn');
+    setTool(null); updateUI();
+    return true;
+  }
 })();
