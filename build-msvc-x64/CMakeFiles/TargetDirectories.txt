@@ -1,0 +1,13 @@
+D:/A-Star implentation/build-msvc-x64/CMakeFiles/Experimental.dir
+D:/A-Star implentation/build-msvc-x64/CMakeFiles/Nightly.dir
+D:/A-Star implentation/build-msvc-x64/CMakeFiles/Continuous.dir
+D:/A-Star implentation/build-msvc-x64/CMakeFiles/NightlyMemoryCheck.dir
+D:/A-Star implentation/build-msvc-x64/CMakeFiles/safepath_navigation.dir
+D:/A-Star implentation/build-msvc-x64/CMakeFiles/astar_test.dir
+D:/A-Star implentation/build-msvc-x64/CMakeFiles/occupancy_astar_test.dir
+D:/A-Star implentation/build-msvc-x64/CMakeFiles/route_replanner_test.dir
+D:/A-Star implentation/build-msvc-x64/CMakeFiles/sensor_mapper_test.dir
+D:/A-Star implentation/build-msvc-x64/CMakeFiles/obstacle_inflation_test.dir
+D:/A-Star implentation/build-msvc-x64/CMakeFiles/RUN_TESTS.dir
+D:/A-Star implentation/build-msvc-x64/CMakeFiles/ALL_BUILD.dir
+D:/A-Star implentation/build-msvc-x64/CMakeFiles/ZERO_CHECK.dir

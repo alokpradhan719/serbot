@@ -1,0 +1,7 @@
+{
+	"InstallScripts" : 
+	[
+		"D:/A-Star implentation/build-msvc-x64/cmake_install.cmake"
+	],
+	"Parallel" : false
+}
