@@ -1,0 +1,11 @@
+astar_test 0 0
+occupancy_astar_test 0 0
+route_replanner_test 0 0
+sensor_mapper_test 0 0
+obstacle_inflation_test 0 0
+---
+astar_test
+occupancy_astar_test
+route_replanner_test
+sensor_mapper_test
+obstacle_inflation_test

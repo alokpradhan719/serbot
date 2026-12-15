@@ -1,0 +1,78 @@
+Start testing: Dec 15 14:01 India Standard Time
+----------------------------------------------------------
+1/5 Testing: astar_test
+1/5 Test: astar_test
+Command: "D:/A-Star implentation/build/Debug/astar_test.exe"
+Directory: D:/A-Star implentation/build
+"astar_test" start time: Dec 15 14:01 India Standard Time
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Failed.
+"astar_test" end time: Dec 15 14:01 India Standard Time
+"astar_test" time elapsed: 00:00:00
+----------------------------------------------------------
+
+2/5 Testing: occupancy_astar_test
+2/5 Test: occupancy_astar_test
+Command: "D:/A-Star implentation/build/Debug/occupancy_astar_test.exe"
+Directory: D:/A-Star implentation/build
+"occupancy_astar_test" start time: Dec 15 14:01 India Standard Time
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Failed.
+"occupancy_astar_test" end time: Dec 15 14:01 India Standard Time
+"occupancy_astar_test" time elapsed: 00:00:00
+----------------------------------------------------------
+
+3/5 Testing: route_replanner_test
+3/5 Test: route_replanner_test
+Command: "D:/A-Star implentation/build/Debug/route_replanner_test.exe"
+Directory: D:/A-Star implentation/build
+"route_replanner_test" start time: Dec 15 14:01 India Standard Time
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Failed.
+"route_replanner_test" end time: Dec 15 14:01 India Standard Time
+"route_replanner_test" time elapsed: 00:00:00
+----------------------------------------------------------
+
+4/5 Testing: sensor_mapper_test
+4/5 Test: sensor_mapper_test
+Command: "D:/A-Star implentation/build/Debug/sensor_mapper_test.exe"
+Directory: D:/A-Star implentation/build
+"sensor_mapper_test" start time: Dec 15 14:01 India Standard Time
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Failed.
+"sensor_mapper_test" end time: Dec 15 14:01 India Standard Time
+"sensor_mapper_test" time elapsed: 00:00:00
+----------------------------------------------------------
+
+5/5 Testing: obstacle_inflation_test
+5/5 Test: obstacle_inflation_test
+Command: "D:/A-Star implentation/build/Debug/obstacle_inflation_test.exe"
+Directory: D:/A-Star implentation/build
+"obstacle_inflation_test" start time: Dec 15 14:01 India Standard Time
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Failed.
+"obstacle_inflation_test" end time: Dec 15 14:01 India Standard Time
+"obstacle_inflation_test" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Dec 15 14:01 India Standard Time
