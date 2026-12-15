@@ -1,38 +1,88 @@
-#include "obstacle_inflation.h"
-#include <cstdlib>
 
-void ObstacleInflation::inflate(
-    OccupancyGrid& grid,
+#include "obstacle_inflation.h"
+
+#include <algorithm>
+
+namespace SafePath {
+
+OccupancyGrid ObstacleInflation::inflate(
+    const OccupancyGrid& source,
     int radius
 ) {
+
+    // Create a copy of the original map.
+    OccupancyGrid inflated = source;
+
+    // Invalid radius: return unchanged copy.
     if (radius < 0) {
-        return;
+        return inflated;
     }
 
-    OccupancyGrid original = grid;
+    const int width = source.getWidth();
+    const int height = source.getHeight();
 
-    for (int y = 0; y < original.getHeight(); y++) {
-        for (int x = 0; x < original.getWidth(); x++) {
 
-            if (original.getCell(x, y) != Occupancy::OCCUPIED) {
+    // Examine every cell in the original map.
+    for (int y = 0; y < height; ++y) {
+
+        for (int x = 0; x < width; ++x) {
+
+            Point obstacle{x, y};
+
+            // Only occupied cells are inflated.
+            if (
+                source.getCell(obstacle)
+                != Occupancy::OCCUPIED
+            ) {
+
                 continue;
+
             }
 
-            for (int dy = -radius; dy <= radius; dy++) {
-                for (int dx = -radius; dx <= radius; dx++) {
 
-                    int nx = x + dx;
-                    int ny = y + dy;
+            // Calculate inflation boundaries.
+            const int minX = std::max(
+                0,
+                x - radius
+            );
 
-                    if (grid.inBounds(nx, ny)) {
-                        grid.setCell(
-                            nx,
-                            ny,
-                            Occupancy::OCCUPIED
-                        );
-                    }
+            const int maxX = std::min(
+                width - 1,
+                x + radius
+            );
+
+            const int minY = std::max(
+                0,
+                y - radius
+            );
+
+            const int maxY = std::min(
+                height - 1,
+                y + radius
+            );
+
+
+            // Expand the obstacle around its position.
+            for (int ny = minY; ny <= maxY; ++ny) {
+
+                for (int nx = minX; nx <= maxX; ++nx) {
+
+                    inflated.setCell(
+                        Point{nx, ny},
+                        Occupancy::OCCUPIED
+                    );
+
                 }
+
             }
+
         }
+
     }
+
+    // Return the new planning map.
+    return inflated;
+
 }
+
+} // namespace SafePath

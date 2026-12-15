@@ -1,25 +1,52 @@
-#ifndef SENSOR_MAPPER_H
-#define SENSOR_MAPPER_H
+
+#ifndef SAFEPATH_SENSOR_MAPPER_H
+#define SAFEPATH_SENSOR_MAPPER_H
 
 #include "occupancy_grid.h"
 
+namespace SafePath {
+
+// Maps live sensor observations into a temporary occupancy layer.
+// The saved map is never modified directly.
 class SensorMapper {
+
 public:
-    static void markObstacle(
-        OccupancyGrid& grid,
-        int robotX,
-        int robotY,
-        int obstacleX,
-        int obstacleY
+
+    // Clears the temporary scan layer before a new scan.
+    static void beginScan(
+        OccupancyGrid& temporaryLayer
     );
 
-    static void markFreePath(
-        OccupancyGrid& grid,
-        int robotX,
-        int robotY,
-        int targetX,
-        int targetY
+    // Traces a sensor ray.
+    //
+    // validHit = true:
+    // Cells before endpoint become FREE.
+    // Endpoint becomes OCCUPIED.
+    //
+    // validHit = false:
+    // Complete ray becomes FREE.
+    static void updateRay(
+        OccupancyGrid& temporaryLayer,
+        Point origin,
+        Point endpoint,
+        bool validHit
     );
+
+    // Marks a detected obstacle.
+    static void markObstacle(
+        OccupancyGrid& temporaryLayer,
+        Point obstacle
+    );
+
+    // Marks a free path when no obstacle is detected.
+    static void markFreePath(
+        OccupancyGrid& temporaryLayer,
+        Point origin,
+        Point endpoint
+    );
+
 };
 
-#endif
+} // namespace SafePath
+
+#endif // SAFEPATH_SENSOR_MAPPER_H

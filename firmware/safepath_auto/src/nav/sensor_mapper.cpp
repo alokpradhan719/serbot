@@ -1,52 +1,169 @@
+
 #include "sensor_mapper.h"
+
 #include <cstdlib>
 
-void SensorMapper::markObstacle(
+namespace SafePath {
+
+namespace {
+
+// Marks a cell free only if it is not already occupied.
+void setFreeUnlessOccupied(
     OccupancyGrid& grid,
-    int robotX,
-    int robotY,
-    int obstacleX,
-    int obstacleY
+    Point point
 ) {
-    if (grid.inBounds(obstacleX, obstacleY)) {
-        grid.setCell(obstacleX, obstacleY, Occupancy::OCCUPIED);
+
+    if (!grid.inBounds(point)) {
+        return;
+    }
+
+    // A confirmed obstacle hit has priority
+    // over free-space evidence.
+    if (grid.getCell(point) != Occupancy::OCCUPIED) {
+
+        grid.setCell(
+            point,
+            Occupancy::FREE
+        );
+
     }
 }
 
-void SensorMapper::markFreePath(
-    OccupancyGrid& grid,
-    int robotX,
-    int robotY,
-    int targetX,
-    int targetY
-) {
-    int dx = abs(targetX - robotX);
-    int dy = abs(targetY - robotY);
+} // namespace
 
-    int sx = (robotX < targetX) ? 1 : -1;
-    int sy = (robotY < targetY) ? 1 : -1;
+
+// Start a new sensor scan.
+void SensorMapper::beginScan(
+    OccupancyGrid& temporaryLayer
+) {
+
+    temporaryLayer.clear();
+
+}
+
+
+// Mark an obstacle as occupied.
+void SensorMapper::markObstacle(
+    OccupancyGrid& temporaryLayer,
+    Point obstacle
+) {
+
+    if (temporaryLayer.inBounds(obstacle)) {
+
+        temporaryLayer.setCell(
+            obstacle,
+            Occupancy::OCCUPIED
+        );
+
+    }
+
+}
+
+
+// Mark a complete ray as free.
+void SensorMapper::markFreePath(
+    OccupancyGrid& temporaryLayer,
+    Point origin,
+    Point endpoint
+) {
+
+    updateRay(
+        temporaryLayer,
+        origin,
+        endpoint,
+        false
+    );
+
+}
+
+
+// Main sensor ray-mapping function.
+void SensorMapper::updateRay(
+    OccupancyGrid& temporaryLayer,
+    Point origin,
+    Point endpoint,
+    bool validHit
+) {
+
+    // Bresenham line algorithm.
+    // It traces a straight line between two grid points.
+
+    int x = origin.x;
+    int y = origin.y;
+
+    const int dx = std::abs(
+        endpoint.x - origin.x
+    );
+
+    const int dy = std::abs(
+        endpoint.y - origin.y
+    );
+
+    const int sx =
+        (origin.x < endpoint.x) ? 1 : -1;
+
+    const int sy =
+        (origin.y < endpoint.y) ? 1 : -1;
 
     int error = dx - dy;
 
-    while (true) {
-        if (grid.inBounds(robotX, robotY)) {
-            grid.setCell(robotX, robotY, Occupancy::FREE);
-        }
 
-        if (robotX == targetX && robotY == targetY) {
-            break;
-        }
+    // Trace cells before the endpoint.
+    while (
+        x != endpoint.x ||
+        y != endpoint.y
+    ) {
 
-        int e2 = 2 * error;
+        setFreeUnlessOccupied(
+            temporaryLayer,
+            Point{x, y}
+        );
 
-        if (e2 > -dy) {
+        const int twiceError = 2 * error;
+
+        if (twiceError > -dy) {
+
             error -= dy;
-            robotX += sx;
+            x += sx;
+
         }
 
-        if (e2 < dx) {
+        if (twiceError < dx) {
+
             error += dx;
-            robotY += sy;
+            y += sy;
+
         }
+
     }
+
+
+    // Ignore endpoints outside the grid.
+    if (!temporaryLayer.inBounds(endpoint)) {
+        return;
+    }
+
+
+    // A valid sensor return means an obstacle exists.
+    if (validHit) {
+
+        markObstacle(
+            temporaryLayer,
+            endpoint
+        );
+
+    }
+
+    // No valid return means the complete measured ray is free.
+    else {
+
+        setFreeUnlessOccupied(
+            temporaryLayer,
+            endpoint
+        );
+
+    }
+
 }
+
+} // namespace SafePath
