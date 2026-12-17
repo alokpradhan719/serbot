@@ -238,3 +238,163 @@ input:focus { border-color: var(--accent2); }
 .teleJson { margin: 0; max-height: 240px; overflow: auto; background: #0b1017; border: 1px solid var(--line); border-radius: 8px;
   padding: 8px 10px; font: 11.5px/1.45 ui-monospace, "Cascadia Mono", Consolas, monospace; color: #c9d5e3; white-space: pre; }
 .teleJson .k { color: #7fb8ff; } .teleJson .s { color: #9be7c4; } .teleJson .n { color: #ffd28a; } .teleJson .b { color: #ff9fb0; }
+
+/* ==========================================================
+   SAFEPATH WEEK 2 DEVELOPMENT PROGRESS
+   ========================================================== */
+
+.week2-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.week2-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.week2-heading h3 {
+  margin: 0 0 4px;
+}
+
+.week2-subtitle {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.week2-tag {
+  flex: none;
+  font-size: 9px;
+  letter-spacing: .8px;
+  color: var(--accent);
+  border: 1px solid rgba(53,208,186,.3);
+  border-radius: 999px;
+  padding: 4px 7px;
+}
+
+.week2-summary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.week2-summary > div {
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 9px;
+}
+
+.week2-summary strong {
+  display: block;
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+
+.week2-summary span {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.week2-progress-track {
+  height: 7px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: #080d13;
+  border: 1px solid var(--line);
+}
+
+.week2-progress-track > div {
+  height: 100%;
+  background: var(--accent);
+  border-radius: inherit;
+  transition: width .2s ease;
+}
+
+.week2-day {
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.week2-day.day-done {
+  border-left: 3px solid var(--ok);
+}
+
+.week2-day.day-active {
+  border-left: 3px solid var(--warn);
+}
+
+.week2-day-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.week2-day-top b {
+  font-size: 12px;
+}
+
+.week2-status {
+  flex: none;
+  font-size: 9px;
+  letter-spacing: .4px;
+  color: var(--muted);
+}
+
+.day-done .week2-status {
+  color: var(--ok);
+}
+
+.day-active .week2-status {
+  color: var(--warn);
+}
+
+.week2-day p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.week2-day small,
+.week2-footnote {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.week2-open-sim {
+  display: inline-block;
+  text-align: center;
+  text-decoration: none;
+  font-size: 11px;
+}
+
+.week2-confirm {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 11px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.week2-confirm input {
+  margin: 2px 0 0;
+  accent-color: var(--accent);
+}
+
+.week2-footnote {
+  margin: 0;
+}

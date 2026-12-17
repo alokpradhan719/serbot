@@ -91,6 +91,122 @@
   </section>
 
   <aside class="side">
+
+    <!-- SAFEPATH WEEK 2 PROJECT PROGRESS -->
+    <section class="card week2-card" aria-labelledby="week2Title">
+
+      <div class="week2-heading">
+        <div>
+          <h3 id="week2Title">Week 2 Development Progress</h3>
+          <p class="week2-subtitle">SafePath navigation and autonomy development</p>
+        </div>
+        <span class="week2-tag">PROJECT TRACKER</span>
+      </div>
+
+      <div class="week2-summary">
+        <div>
+          <strong id="week2DoneCount">1 / 5</strong>
+          <span>Days completed</span>
+        </div>
+        <div>
+          <strong id="week2Percent">20%</strong>
+          <span>Overall progress</span>
+        </div>
+      </div>
+
+      <div class="week2-progress-track">
+        <div id="week2ProgressBar" style="width:20%"></div>
+      </div>
+
+      <!-- DAY 1 -->
+      <div class="week2-day day-done">
+        <div class="week2-day-top">
+          <b>Day 1 – Navigation Foundation</b>
+          <span class="week2-status">COMPLETED</span>
+        </div>
+        <p>
+          CMake configuration, compile fixes and five host-side
+          C++ test executables.
+        </p>
+        <small>
+          Host-side tests verified. ESP32 firmware and physical robot
+          testing are separate.
+        </small>
+      </div>
+
+      <!-- DAY 2 -->
+      <div class="week2-day day-active" id="week2Day2">
+        <div class="week2-day-top">
+          <b>Day 2 – Virtual Sensor Simulation</b>
+          <span class="week2-status" id="day2Status">IN PROGRESS</span>
+        </div>
+        <p>
+          Two-corridor environment, fixed-step robot model,
+          virtual 2D LiDAR and six-axis MPU6050.
+        </p>
+
+        <a class="btn week2-open-sim"
+           href="simulation.html"
+           target="_blank"
+           rel="noopener">
+          Open Day 2 Simulation Tests
+        </a>
+
+        <label class="week2-confirm">
+          <input type="checkbox" id="day2Passed">
+          All Day 2 acceptance tests have passed.
+        </label>
+
+        <small>
+          Mark complete only after verifying every acceptance test.
+          All sensor readings are simulated.
+        </small>
+      </div>
+
+      <!-- DAY 3 -->
+      <div class="week2-day">
+        <div class="week2-day-top">
+          <b>Day 3 – C++ Replanner Integration</b>
+          <span class="week2-status">PLANNED</span>
+        </div>
+        <p>
+          Connect simulated LiDAR scans to the existing mapper and
+          replanner. Verify obstacle blocking, detours and NO_PATH.
+        </p>
+      </div>
+
+      <!-- DAY 4 -->
+      <div class="week2-day">
+        <div class="week2-day-top">
+          <b>Day 4 – Dashboard Integration</b>
+          <span class="week2-status">PLANNED</span>
+        </div>
+        <p>
+          Integrate the C++ mission loop, display estimated and
+          ground-truth poses, and test STOP and stale data.
+        </p>
+      </div>
+
+      <!-- DAY 5 -->
+      <div class="week2-day">
+        <div class="week2-day-top">
+          <b>Day 5 – FreeRTOS Integration</b>
+          <span class="week2-status">PLANNED</span>
+        </div>
+        <p>
+          Add navigation and motor-control tasks, with motor control
+          as the sole owner of motor outputs.
+        </p>
+      </div>
+
+      <p class="week2-footnote">
+        Progress is based on completed days out of five.
+        Planned work is not counted as completed.
+      </p>
+
+    </section>
+    <!-- END WEEK 2 PROJECT PROGRESS -->
+
     <div class="card">
       <h3>Mission</h3>
       <ol class="steps">
@@ -211,5 +327,6 @@
 <script src="js/vendor/OrbitControls.js"></script>
 <script src="js/map3d.js"></script>
 <script src="js/telemetry.js"></script>
+<script src="js/week2_progress.js"></script>
 </body>
 </html>

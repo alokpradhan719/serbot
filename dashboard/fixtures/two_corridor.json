@@ -1,0 +1,122 @@
+
+{
+  "name": "SafePath Two-Corridor Environment",
+  "version": 1,
+
+  "units": {
+    "distance": "metres",
+    "angle": "degrees for LiDAR, radians internally",
+    "time": "milliseconds"
+  },
+
+  "coordinateSystem": {
+    "world": "x east, y north, z up",
+    "heading": "0 degrees east, positive counter-clockwise",
+    "robotFrame": "x forward, y left, z up"
+  },
+
+  "bounds": {
+    "minX": 0,
+    "minY": 0,
+    "maxX": 12,
+    "maxY": 8
+  },
+
+  "walls": [
+    {
+      "id": "south_boundary",
+      "a": [0, 0],
+      "b": [12, 0]
+    },
+    {
+      "id": "east_boundary",
+      "a": [12, 0],
+      "b": [12, 8]
+    },
+    {
+      "id": "north_boundary",
+      "a": [12, 8],
+      "b": [0, 8]
+    },
+    {
+      "id": "west_boundary",
+      "a": [0, 8],
+      "b": [0, 0]
+    },
+    {
+      "id": "obstacle_south",
+      "a": [5, 2.5],
+      "b": [7, 2.5]
+    },
+    {
+      "id": "obstacle_east",
+      "a": [7, 2.5],
+      "b": [7, 5.5]
+    },
+    {
+      "id": "obstacle_north",
+      "a": [7, 5.5],
+      "b": [5, 5.5]
+    },
+    {
+      "id": "obstacle_west",
+      "a": [5, 5.5],
+      "b": [5, 2.5]
+    }
+  ],
+
+  "robot": {
+    "startPose": {
+      "x": 2,
+      "y": 4,
+      "heading_deg": 0
+    },
+
+    "goal": {
+      "x": 10,
+      "y": 4
+    },
+
+    "footprint": {
+      "width_m": 0.45,
+      "length_m": 0.55
+    },
+
+    "clearance_m": 0.15
+  },
+
+  "lidar": {
+    "mountingOffset_m": {
+      "x": 0.12,
+      "y": 0,
+      "yaw_deg": 0
+    },
+
+    "minRange_m": 0.05,
+    "maxRange_m": 8,
+
+    "beamAngles_deg": [
+      -180, -150, -120, -90,
+      -60, -30, 0, 30,
+      60, 90, 120, 150
+    ]
+  },
+
+  "imu": {
+    "sampleRate_hz": 50,
+
+    "gyroBias_rps": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+
+    "accelNoise_mps2": 0,
+    "gyroNoise_rps": 0
+  },
+
+  "simulation": {
+    "fixedTimeStep_ms": 20,
+    "seed": 20261216
+  }
+}

@@ -1,0 +1,628 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>SafePath Day 2 Simulation</title>
+
+    <style>
+
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1100px;
+            margin: 28px auto;
+            padding: 0 18px;
+            color: #111;
+        }
+
+        h1, h2 {
+            margin-bottom: 8px;
+        }
+
+        .note {
+            padding: 12px;
+            border: 1px solid #777;
+            background: #f7f7f7;
+        }
+
+        button {
+            padding: 10px 15px;
+            margin: 5px;
+            cursor: pointer;
+        }
+
+        pre {
+            background: #f3f3f3;
+            border: 1px solid #bbb;
+            padding: 12px;
+            overflow: auto;
+            white-space: pre-wrap;
+        }
+
+        .pass {
+            color: green;
+            font-weight: bold;
+        }
+
+        .fail {
+            color: red;
+            font-weight: bold;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(280px, 1fr));
+            gap: 14px;
+        }
+
+        .panel {
+            border: 1px solid #aaa;
+            padding: 12px;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <h1>SafePath - Day 2 Simulation</h1>
+
+    <p class="note">
+        SIMULATION ONLY:
+        LiDAR and MPU6050 readings on this page
+        are software-generated, not physical
+        sensor measurements.
+    </p>
+
+    <button id="runTests">
+        Run All Day 2 Tests
+    </button>
+
+    <button id="demo">
+        Generate Sample Sensor Data
+    </button>
+
+    <button id="reset">
+        Reset Simulation
+    </button>
+
+    <h2>Test Results</h2>
+
+    <pre id="results">Loading fixture...</pre>
+
+    <div class="grid">
+
+        <section class="panel">
+
+            <h2>Robot Poses</h2>
+
+            <pre id="poses">Waiting...</pre>
+
+        </section>
+
+        <section class="panel">
+
+            <h2>Virtual LiDAR</h2>
+
+            <pre id="lidar">Waiting...</pre>
+
+        </section>
+
+        <section class="panel">
+
+            <h2>Virtual MPU6050</h2>
+
+            <pre id="imu">Waiting...</pre>
+
+        </section>
+
+    </div>
+
+
+    <!-- Day 2 JavaScript modules -->
+
+    <script src="js/simulation_config.js"></script>
+
+    <script src="js/robot_model.js"></script>
+
+    <script src="js/lidar_simulator.js"></script>
+
+    <script src="js/mpu6050_simulator.js"></script>
+
+
+    <script>
+
+    (() => {
+
+        "use strict";
+
+        let fixture;
+        let robot;
+        let lidar;
+        let imu;
+
+        const $ = id =>
+            document.getElementById(id);
+
+        const radToDeg = r =>
+            r * 180 / Math.PI;
+
+        const near = (a, b, tolerance = 0.03) =>
+            Math.abs(a - b) <= tolerance;
+
+        const format = value =>
+            JSON.stringify(value, null, 2);
+
+
+        /* INITIALIZE */
+
+        async function init() {
+
+            fixture =
+                await SP.SimulationConfig.loadFixture(
+                    "fixtures/two_corridor.json"
+                );
+
+            reset();
+
+            $("results").textContent =
+                "Fixture loaded. Ready to run tests.";
+        }
+
+
+        /* RESET */
+
+        function reset() {
+
+            if (!fixture) return;
+
+            robot =
+                new SP.FixedStepRobot(fixture);
+
+            lidar =
+                new SP.VirtualLidar(fixture);
+
+            imu =
+                new SP.VirtualMPU6050(fixture);
+
+            $("poses").textContent =
+                format(robot.snapshot());
+
+            $("lidar").textContent =
+                "Generate a sample scan.";
+
+            $("imu").textContent =
+                "Waiting for IMU sample.";
+
+            $("results").textContent =
+                "Simulation reset successfully.";
+        }
+
+
+        /* ASSERTION */
+
+        function assert(condition, message) {
+
+            if (!condition) {
+                throw new Error(message);
+            }
+        }
+
+
+        /* TEST RUNNER */
+
+        function test(name, fn, results) {
+
+            try {
+
+                fn();
+
+                results.push({
+                    name,
+                    passed: true
+                });
+
+            } catch (error) {
+
+                results.push({
+                    name,
+                    passed: false,
+                    error: error.message
+                });
+            }
+        }
+
+
+        /* RUN ALL TESTS */
+
+        function runTests() {
+
+            const results = [];
+
+
+            /* TEST 1 - LiDAR wall distance */
+
+            test(
+                "LiDAR detects known wall distance",
+                () => {
+
+                    const pose = {
+                        x: 2,
+                        y: 4,
+                        heading_rad: 0
+                    };
+
+                    const scan =
+                        lidar.scan(pose, 0, [0]);
+
+                    assert(
+                        scan[0].valid,
+                        "Expected valid LiDAR return."
+                    );
+
+                    assert(
+                        near(scan[0].range_m, 2.88, 0.02),
+                        "Expected approximately 2.88 m."
+                    );
+                },
+                results
+            );
+
+
+            /* TEST 2 - 90 degree beam direction */
+
+            test(
+                "LiDAR direction changes after 90 degree turn",
+                () => {
+
+                    const p0 = {
+                        x: 2,
+                        y: 4,
+                        heading_rad: 0
+                    };
+
+                    const p90 = {
+                        x: 2,
+                        y: 4,
+                        heading_rad: Math.PI / 2
+                    };
+
+                    const r0 =
+                        lidar.scan(p0, 0, [0])[0];
+
+                    const r90 =
+                        lidar.scan(p90, 0, [0])[0];
+
+                    assert(
+                        r0.valid && r90.valid,
+                        "Both beam directions should detect a wall."
+                    );
+
+                    assert(
+                        near(r0.range_m, 2.88, 0.02),
+                        "East beam expected 2.88 m."
+                    );
+
+                    assert(
+                        near(r90.range_m, 3.88, 0.02),
+                        "North beam expected 3.88 m."
+                    );
+                },
+                results
+            );
+
+
+            /* TEST 3 - Missing return */
+
+            test(
+                "Missing LiDAR return is invalid",
+                () => {
+
+                    const emptyFixture =
+                        JSON.parse(JSON.stringify(fixture));
+
+                    emptyFixture.walls = [];
+
+                    const emptyLidar =
+                        new SP.VirtualLidar(emptyFixture);
+
+                    const sample =
+                        emptyLidar.scan(
+                            {
+                                x: 2,
+                                y: 4,
+                                heading_rad: 0
+                            },
+                            0,
+                            [0]
+                        )[0];
+
+                    assert(
+                        sample.valid === false &&
+                        sample.range_m === null,
+                        "Missing return should be invalid."
+                    );
+                },
+                results
+            );
+
+
+            /* TEST 4 - Counter-clockwise gyro */
+
+            test(
+                "Counter-clockwise turn gives positive gz",
+                () => {
+
+                    const r =
+                        new SP.FixedStepRobot(fixture);
+
+                    r.setCommand({
+                        linear_mps: 0,
+                        angular_rps: 1
+                    });
+
+                    const step = r.step();
+
+                    const sample =
+                        new SP.VirtualMPU6050(fixture)
+                            .sample(step);
+
+                    assert(
+                        sample.gz > 0.9,
+                        "Expected positive gz."
+                    );
+                },
+                results
+            );
+
+
+            /* TEST 5 - Clockwise gyro */
+
+            test(
+                "Clockwise turn gives negative gz",
+                () => {
+
+                    const r =
+                        new SP.FixedStepRobot(fixture);
+
+                    r.setCommand({
+                        linear_mps: 0,
+                        angular_rps: -1
+                    });
+
+                    const step = r.step();
+
+                    const sample =
+                        new SP.VirtualMPU6050(fixture)
+                            .sample(step);
+
+                    assert(
+                        sample.gz < -0.9,
+                        "Expected negative gz."
+                    );
+                },
+                results
+            );
+
+
+            /* TEST 6 - 90 degree rotation */
+
+            test(
+                "Robot completes 90 degree turn",
+                () => {
+
+                    const r =
+                        new SP.FixedStepRobot(fixture);
+
+                    r.setCommand({
+                        linear_mps: 0,
+                        angular_rps: Math.PI / 2
+                    });
+
+                    r.runFor(1000);
+
+                    assert(
+                        near(
+                            radToDeg(
+                                r.groundTruth.heading_rad
+                            ),
+                            90,
+                            0.1
+                        ),
+                        "Ground-truth heading is incorrect."
+                    );
+
+                    assert(
+                        near(
+                            radToDeg(
+                                r.estimated.heading_rad
+                            ),
+                            90,
+                            0.1
+                        ),
+                        "Estimated heading is incorrect."
+                    );
+                },
+                results
+            );
+
+
+            /* TEST 7 - Deterministic reset */
+
+            test(
+                "Reset produces repeatable sensor samples",
+                () => {
+
+                    const r1 =
+                        new SP.FixedStepRobot(fixture);
+
+                    r1.setCommand({
+                        linear_mps: 0.4,
+                        angular_rps: 0.2
+                    });
+
+                    const a =
+                        r1.runFor(500)
+                          .map(x => x.imu);
+
+                    const r2 =
+                        new SP.FixedStepRobot(fixture);
+
+                    r2.setCommand({
+                        linear_mps: 0.4,
+                        angular_rps: 0.2
+                    });
+
+                    const b =
+                        r2.runFor(500)
+                          .map(x => x.imu);
+
+                    assert(
+                        JSON.stringify(a) ===
+                        JSON.stringify(b),
+                        "Samples are not repeatable."
+                    );
+                },
+                results
+            );
+
+
+            /* TEST 8 - Corridor width */
+
+            test(
+                "Both corridors satisfy robot clearance",
+                () => {
+
+                    const required =
+                        fixture.robot.footprint.width_m +
+                        2 * fixture.robot.clearance_m;
+
+                    const upperWidth =
+                        fixture.bounds.maxY - 5.5;
+
+                    const lowerWidth = 2.5;
+
+                    assert(
+                        upperWidth >= required &&
+                        lowerWidth >= required,
+                        "Corridor width is insufficient."
+                    );
+                },
+                results
+            );
+
+
+            /* DISPLAY RESULTS */
+
+            const passed =
+                results.filter(x => x.passed).length;
+
+            const output = results.map(x => {
+
+                return (
+                    (x.passed ? "PASS " : "FAIL ") +
+                    x.name +
+                    (x.error ? " - " + x.error : "")
+                );
+
+            });
+
+            output.push(
+                `\n${passed}/${results.length} tests passed.`
+            );
+
+            $("results").textContent =
+                output.join("\n");
+
+            $("results").className =
+                passed === results.length
+                    ? "pass"
+                    : "fail";
+        }
+
+
+        /* GENERATE SAMPLE DATA */
+
+        function demo() {
+
+            reset();
+
+            robot.setCommand({
+                linear_mps: 0.35,
+                angular_rps: 0
+            });
+
+            const steps =
+                robot.runFor(500);
+
+            const last =
+                steps[steps.length - 1];
+
+            const scan =
+                lidar.scan(
+                    robot.groundTruth,
+                    robot.timestamp_ms
+                );
+
+            const imuSample =
+                imu.sample(last);
+
+            $("poses").textContent =
+                format({
+                    groundTruth: robot.groundTruth,
+                    estimated: robot.estimated,
+                    error: robot.poseError(),
+                    timestamp_ms: robot.timestamp_ms
+                });
+
+            $("lidar").textContent =
+                format(scan);
+
+            $("imu").textContent =
+                format(imuSample);
+        }
+
+
+        /* BUTTON EVENTS */
+
+        $("runTests").addEventListener(
+            "click",
+            runTests
+        );
+
+        $("demo").addEventListener(
+            "click",
+            demo
+        );
+
+        $("reset").addEventListener(
+            "click",
+            reset
+        );
+
+
+        /* START SIMULATION */
+
+        init().catch(error => {
+
+            $("results").textContent =
+                "ERROR: " + error.message +
+                "\nOpen this page using Live Server.";
+
+            $("results").className = "fail";
+        });
+
+    })();
+
+    </script>
+
+</body>
+</html>
