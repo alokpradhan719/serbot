@@ -140,14 +140,20 @@
 
     <script>
 
-    (() => {
 
-        "use strict";
+(() => {
+    "use strict";
 
-        let fixture;
-        let robot;
-        let lidar;
-        let imu;
+    // Access the shared SafePath namespace explicitly.
+    const SP = window.SP;
+
+    let fixture = null;
+    let robot = null;
+    let lidar = null;
+    let imu = null;
+
+    // Prevent testing before initialization.
+
 
         const $ = id =>
             document.getElementById(id);
@@ -161,51 +167,88 @@
         const format = value =>
             JSON.stringify(value, null, 2);
 
+        $("runTests").disabled = true;
+        $("demo").disabled = true;
+        $("reset").disabled = true;
+
+
 
         /* INITIALIZE */
 
-        async function init() {
 
-            fixture =
-                await SP.SimulationConfig.loadFixture(
-                    "fixtures/two_corridor.json"
-                );
-
-            reset();
-
-            $("results").textContent =
-                "Fixture loaded. Ready to run tests.";
+async function init() {
+    try {
+        if (!SP || !SP.SimulationConfig ||
+            !SP.FixedStepRobot ||
+            !SP.VirtualLidar ||
+            !SP.VirtualMPU6050) {
+            throw new Error(
+                "One or more SafePath simulation modules failed to load."
+            );
         }
+
+        fixture = await SP.SimulationConfig.loadFixture(
+            "fixtures/two_corridor.json"
+        );
+
+        // Initialize all simulator objects.
+        robot = new SP.FixedStepRobot(fixture);
+        lidar = new SP.VirtualLidar(fixture);
+        imu = new SP.VirtualMPU6050(fixture);
+
+        // Display initial state.
+        $("poses").textContent = format(robot.snapshot());
+        $("lidar").textContent = "Generate a sample scan.";
+        $("imu").textContent = "Waiting for IMU sample.";
+
+        $("results").textContent =
+            "Fixture loaded successfully. All modules initialized. Ready to test.";
+
+        $("results").className = "pass";
+
+        // Enable controls only after successful initialization.
+        $("runTests").disabled = false;
+        $("demo").disabled = false;
+        $("reset").disabled = false;
+
+        console.log("[SafePath] Day 2 initialization successful.");
+
+    } catch (error) {
+        console.error("[SafePath] Initialization failed:", error);
+
+        $("results").textContent =
+            "INITIALIZATION ERROR: " + error.message +
+            "\nCheck the browser console and fixture path.";
+
+        $("results").className = "fail";
+    }
+}
+
 
 
         /* RESET */
 
-        function reset() {
 
-            if (!fixture) return;
+function reset() {
+    if (!fixture) {
+        $("results").textContent =
+            "Cannot reset: fixture is not loaded.";
+        return;
+    }
 
-            robot =
-                new SP.FixedStepRobot(fixture);
+    robot = new SP.FixedStepRobot(fixture);
+    lidar = new SP.VirtualLidar(fixture);
+    imu = new SP.VirtualMPU6050(fixture);
 
-            lidar =
-                new SP.VirtualLidar(fixture);
+    $("poses").textContent = format(robot.snapshot());
+    $("lidar").textContent = "Generate a sample scan.";
+    $("imu").textContent = "Waiting for IMU sample.";
 
-            imu =
-                new SP.VirtualMPU6050(fixture);
+    $("results").textContent =
+        "Simulation reset successfully. Ready to test.";
 
-            $("poses").textContent =
-                format(robot.snapshot());
-
-            $("lidar").textContent =
-                "Generate a sample scan.";
-
-            $("imu").textContent =
-                "Waiting for IMU sample.";
-
-            $("results").textContent =
-                "Simulation reset successfully.";
-        }
-
+    $("results").className = "";
+}
 
         /* ASSERTION */
 
@@ -244,6 +287,13 @@
         /* RUN ALL TESTS */
 
         function runTests() {
+
+            if (!fixture || !robot || !lidar || !imu) {
+    $("results").textContent =
+        "ERROR: Simulation is not initialized.";
+    $("results").className = "fail";
+    return;
+}
 
             const results = [];
 
